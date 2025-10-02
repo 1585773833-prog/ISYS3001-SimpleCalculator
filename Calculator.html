@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简易计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .display {
+            background: #2c3e50;
+            color: white;
+            padding: 25px 20px;
+            text-align: right;
+            font-size: 2.2rem;
+            font-weight: 300;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            border-bottom: 2px solid #34495e;
+        }
+
+        .display .previous {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+            text-align: right;
+        }
+
+        .display .current {
+            font-size: 2.2rem;
+            font-weight: 400;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: #ecf0f1;
+            padding: 15px;
+        }
+
+        button {
+            background: #ecf0f1;
+            border: none;
+            padding: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        button:active {
+            transform: scale(0.95);
+            background: #bdc3c7;
+        }
+
+        .operator {
+            background: #e74c3c;
+            color: white;
+            font-weight: bold;
+        }
+
+        .operator:active {
+            background: #c0392b;
+        }
+
+        .equals {
+            background: #2ecc71;
+            color: white;
+            font-weight: bold;
+        }
+
+        .equals:active {
+            background: #27ae60;
+        }
+
+        .clear {
+            background: #3498db;
+            color: white;
+        }
+
+        .clear:active {
+            background: #2c80b9;
+        }
+
+        .delete {
+            background: #f39c12;
+            color: white;
+        }
+
+        .delete:active {
+            background: #d38a0e;
+        }
+
+        .number {
+            background: #34495e;
+            color: white;
+        }
+
+        .number:active {
+            background: #2c3e50;
+        }
+
+        .decimal {
+            background: #3498db;
+            color: white;
+        }
+
+        .decimal:active {
+            background: #2c80b9;
+        }
+
+        .highlight {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            background: #ecf0f1;
+            border-top: 1px solid #bdc3c7;
+        }
+
+        @media (max-width: 400px) {
+            .display {
+                font-size: 1.8rem;
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="previous" id="previous">0</div>
+            <div class="current" id="current">0</div>
+        </div>
+        <div class="buttons">
+            <button class="clear" id="clear">C</button>
+            <button class="delete" id="delete">⌫</button>
+            <button class="operator" id="divide">÷</button>
+            <button class="operator" id="multiply">×</button>
+            
+            <button class="number" id="seven">7</button>
+            <button class="number" id="eight">8</button>
+            <button class="number" id="nine">9</button>
+            <button class="operator" id="subtract">-</button>
+            
+            <button class="number" id="four">4</button>
+            <button class="number" id="five">5</button>
+            <button class="number" id="six">6</button>
+            <button class="operator" id="add">+</button>
+            
+            <button class="number" id="one">1</button>
+            <button class="number" id="two">2</button>
+            <button class="number" id="three">3</button>
+            <button class="equals" id="equals">=</button>
+            
+            <button class="number" id="zero">0</button>
+            <button class="decimal" id="decimal">.</button>
+            <button class="number" id="negative">±</button>
+        </div>
+        <div class="footer">
+            简易计算器 | 支持基本四则运算
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentDisplay = document.getElementById('current');
+            const previousDisplay = document.getElementById('previous');
+            let currentInput = '0';
+            let previousInput = '';
+            let operation = null;
+            let waitingForSecondOperand = false;
+            let isResult = false;
+
+            function updateDisplay() {
+                currentDisplay.textContent = currentInput;
+            }
+
+            function clearDisplay() {
+                currentInput = '0';
+                previousInput = '';
+                operation = null;
+                waitingForSecondOperand = false;
+                isResult = false;
+                updateDisplay();
+            }
+
+            function deleteLastCharacter() {
+                if (currentInput.length > 1) {
+                    currentInput = currentInput.slice(0, -1);
+                } else {
+                    currentInput = '0';
+                }
+                updateDisplay();
+            }
+
+            function appendNumber(number) {
+                if (waitingForSecondOperand) {
+                    currentInput = number;
+                    waitingForSecondOperand = false;
+                } else {
+                    currentInput = currentInput === '0' ? number : currentInput + number;
+                }
+                updateDisplay();
+            }
+
+            function chooseOperation(op) {
+                if (operation && waitingForSecondOperand) {
+                    calculate();
+                }
+
+                if (currentInput !== '0') {
+                    operation = op;
+                    previousInput = currentInput;
+                    waitingForSecondOperand = true;
+                    isResult = false;
+                    previousDisplay.textContent = `${previousInput} ${op}`;
+                }
+            }
+
+            function calculate() {
+                const prev = parseFloat(previousInput);
+                const current = parseFloat(currentInput);
+                let result;
+
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (operation) {
+                    case '+':
+                        result = prev + current;
+                        break;
+                    case '-':
+                        result = prev - current;
+                        break;
+                    case '×':
+                        result = prev * current;
+                        break;
+                    case '÷':
+                        if (current === 0) {
+                            result = 'Error';
+                            currentInput = '0';
+                            operation = null;
+                            previousInput = '';
+                            waitingForSecondOperand = false;
+                            isResult = true;
+                            updateDisplay();
+                            return;
+                        }
+                        result = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                currentInput = result.toString();
+                operation = null;
+                waitingForSecondOperand = true;
+                isResult = true;
+                updateDisplay();
+                previousDisplay.textContent = `${previousInput} ${operation} ${currentInput}`;
+            }
+
+            function toggleNegative() {
+                if (currentInput !== '0') {
+                    currentInput = currentInput.startsWith('-') ? 
+                        currentInput.substring(1) : 
+                        '-' + currentInput;
+                    updateDisplay();
+                }
+            }
+
+            function appendDecimal() {
+                if (waitingForSecondOperand) {
+                    currentInput = '0.';
+                    waitingForSecondOperand = false;
+                } else if (!currentInput.includes('.')) {
+                    currentInput += '.';
+                }
+                updateDisplay();
+            }
+
+            // Event Listeners
+            document.getElementById('clear').addEventListener('click', clearDisplay);
+            document.getElementById('delete').addEventListener('click', deleteLastCharacter);
+            document.getElementById('equals').addEventListener('click', calculate);
+            document.getElementById('negative').addEventListener('click', toggleNegative);
+            document.getElementById('decimal').addEventListener('click', appendDecimal);
+
+            document.getElementById('add').addEventListener('click', () => chooseOperation('+'));
+            document.getElementById('subtract').addEventListener('click', () => chooseOperation('-'));
+            document.getElementById('multiply').addEventListener('click', () => chooseOperation('×'));
+            document.getElementById('divide').addEventListener('click', () => chooseOperation('÷'));
+
+            document.getElementById('one').addEventListener('click', () => appendNumber('1'));
+            document.getElementById('two').addEventListener('click', () => appendNumber('2'));
+            document.getElementById('three').addEventListener('click', () => appendNumber('3'));
+            document.getElementById('four').addEventListener('click', () => appendNumber('4'));
+            document.getElementById('five').addEventListener('click', () => appendNumber('5'));
+            document.getElementById('six').addEventListener('click', () => appendNumber('6'));
+            document.getElementById('seven').addEventListener('click', () => appendNumber('7'));
+            document.getElementById('eight').addEventListener('click', () => appendNumber('8'));
+            document.getElementById('nine').addEventListener('click', () => appendNumber('9'));
+            document.getElementById('zero').addEventListener('click', () => appendNumber('0'));
+
+            // Keyboard Support
+            document.addEventListener('keydown', (event) => {
+                if (event.key >= '0' && event.key <= '9') {
+                    appendNumber(event.key);
+                } else if (event.key === '.') {
+                    appendDecimal();
+                } else if (event.key === 'Enter' || event.key === '=') {
+                    calculate();
+                } else if (event.key === 'Backspace') {
+                    deleteLastCharacter();
+                } else if (event.key === 'Escape') {
+                    clearDisplay();
+                } else if (event.key === '+' || event.key === '=') {
+                    chooseOperation('+');
+                } else if (event.key === '-') {
+                    chooseOperation('-');
+                } else if (event.key === '*') {
+                    chooseOperation('×');
+                } else if (event.key === '/') {
+                    chooseOperation('÷');
+                } else if (event.key === 'n') {
+                    toggleNegative();
+                }
+            });
+
+            // Initial display
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
