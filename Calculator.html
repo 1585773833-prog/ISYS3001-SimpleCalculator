@@ -3,13 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>简易计算器</title>
+    <title>增强版简易计算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #16609d;
+            --accent: #ff6b6b;
+            --success: #4cc9a7;
+            --warning: #ffc107;
+            --dark: #2d3748;
+            --light: #f7fafc;
+            --gray: #a0aec0;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --border: #e2e8f0;
         }
 
         body {
@@ -19,21 +34,83 @@
             min-height: 100vh;
             background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
             padding: 20px;
+            color: var(--text);
+        }
+
+        body.dark-mode {
+            --primary: #5a86d8;
+            --secondary: #3a6db0;
+            --accent: #ff8787;
+            --success: #55c1b3;
+            --warning: #ffd566;
+            --dark: #1a202c;
+            --light: #1a202c;
+            --gray: #4a5568;
+            --card-bg: #2d3748;
+            --text: #e2e8f0;
+            --border: #4a5568;
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
         }
 
         .calculator {
             width: 100%;
-            max-width: 380px;
-            background: rgba(255, 255, 255, 0.9);
+            max-width: 450px;
+            background: var(--card-bg);
             border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
             overflow: hidden;
-            transition: all 0.3s ease;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            padding: 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header h1 i {
+            font-size: 1.4rem;
+        }
+
+        .mode-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .mode-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(15deg);
         }
 
         .display {
-            background: #2c3e50;
-            color: white;
+            background: var(--card-bg);
+            color: var(--text);
             padding: 25px 20px;
             text-align: right;
             font-size: 2.2rem;
@@ -43,7 +120,7 @@
             flex-direction: column;
             justify-content: flex-end;
             align-items: flex-end;
-            border-bottom: 2px solid #34495e;
+            border-bottom: 2px solid var(--border);
         }
 
         .display .previous {
@@ -58,16 +135,59 @@
             font-weight: 400;
         }
 
+        .history-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .history-container.active {
+            max-height: 300px;
+        }
+
+        .history-title {
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.05);
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .history-item .expression {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .history-item .result {
+            font-weight: 600;
+        }
+
         .buttons {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 1px;
-            background: #ecf0f1;
+            background: var(--card-bg);
             padding: 15px;
         }
 
         button {
-            background: #ecf0f1;
+            background: var(--card-bg);
             border: none;
             padding: 20px;
             font-size: 1.5rem;
@@ -75,67 +195,96 @@
             transition: all 0.2s;
             border-radius: 10px;
             outline: none;
+            color: var(--text);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
         }
 
         button:active {
             transform: scale(0.95);
-            background: #bdc3c7;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
         }
 
         .operator {
-            background: #e74c3c;
+            background: var(--accent);
             color: white;
             font-weight: bold;
         }
 
         .operator:active {
-            background: #c0392b;
+            background: #e05a5a;
         }
 
         .equals {
-            background: #2ecc71;
+            background: var(--success);
             color: white;
             font-weight: bold;
         }
 
         .equals:active {
-            background: #27ae60;
+            background: #35b89b;
         }
 
         .clear {
-            background: #3498db;
+            background: var(--accent);
             color: white;
         }
 
         .clear:active {
-            background: #2c80b9;
+            background: #e05a5a;
         }
 
         .delete {
-            background: #f39c12;
-            color: white;
+            background: var(--warning);
+            color: #2d3748;
         }
 
         .delete:active {
-            background: #d38a0e;
+            background: #e6c00d;
         }
 
         .number {
-            background: #34495e;
+            background: var(--primary);
             color: white;
         }
 
         .number:active {
-            background: #2c3e50;
+            background: var(--secondary);
         }
 
         .decimal {
-            background: #3498db;
-            color: white;
+            background: var(--warning);
+            color: #2d3748;
         }
 
         .decimal:active {
-            background: #2c80b9;
+            background: #e6c00d;
+        }
+
+        .special {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .special:active {
+            background: #1d5585;
+        }
+
+        .memory {
+            background: var(--success);
+            color: white;
+        }
+
+        .memory:active {
+            background: #35b89b;
+        }
+
+        .voice {
+            background: var(--primary);
+            color: white;
+        }
+
+        .voice:active {
+            background: var(--secondary);
         }
 
         .highlight {
@@ -143,78 +292,192 @@
         }
 
         @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(76, 201, 167, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 201, 167, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 201, 167, 0); }
         }
 
         .footer {
             text-align: center;
             padding: 15px;
-            color: #7f8c8d;
+            color: var(--gray);
             font-size: 0.9rem;
-            background: #ecf0f1;
-            border-top: 1px solid #bdc3c7;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
         }
 
-        @media (max-width: 400px) {
-            .display {
-                font-size: 1.8rem;
-                padding: 20px 15px;
+        .memory-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        .memory-btn {
+            flex: 1;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .memory-btn:hover {
+            background: var(--primary);
+        }
+
+        .memory-btn:active {
+            background: var(--secondary);
+        }
+
+        .memory-btn:nth-child(2) {
+            background: var(--accent);
+        }
+
+        .memory-btn:nth-child(2):hover {
+            background: var(--accent);
+        }
+
+        .memory-btn:nth-child(3) {
+            background: var(--success);
+        }
+
+        .memory-btn:nth-child(3):hover {
+            background: var(--success);
+        }
+
+        .voice-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.1);
+            background: var(--secondary);
+        }
+
+        .voice-btn.active {
+            background: var(--accent);
+            animation: pulse 1s infinite;
+        }
+
+        @media (max-width: 450px) {
+            .calculator {
+                max-width: 100%;
             }
         }
     </style>
 </head>
 <body>
     <div class="calculator">
+        <div class="header">
+            <h1><i class="fas fa-calculator"></i> 增强计算器</h1>
+            <button class="mode-toggle" id="modeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+        
         <div class="display">
             <div class="previous" id="previous">0</div>
             <div class="current" id="current">0</div>
         </div>
+        
+        <div class="history-container" id="historyContainer">
+            <div class="history-title" id="historyTitle">历史记录</div>
+            <div id="historyList"></div>
+        </div>
+        
+        <div class="memory-buttons">
+            <button class="memory-btn" id="memStore">M+</button>
+            <button class="memory-btn" id="memRecall">MR</button>
+            <button class="memory-btn" id="memClear">MC</button>
+        </div>
+        
         <div class="buttons">
             <button class="clear" id="clear">C</button>
             <button class="delete" id="delete">⌫</button>
             <button class="operator" id="divide">÷</button>
             <button class="operator" id="multiply">×</button>
+            <button class="special" id="percent">%</button>
             
             <button class="number" id="seven">7</button>
             <button class="number" id="eight">8</button>
             <button class="number" id="nine">9</button>
             <button class="operator" id="subtract">-</button>
+            <button class="special" id="sqrt">√</button>
             
             <button class="number" id="four">4</button>
             <button class="number" id="five">5</button>
             <button class="number" id="six">6</button>
             <button class="operator" id="add">+</button>
+            <button class="special" id="square">x²</button>
             
             <button class="number" id="one">1</button>
             <button class="number" id="two">2</button>
             <button class="number" id="three">3</button>
             <button class="equals" id="equals">=</button>
+            <button class="memory" id="memory">M</button>
             
             <button class="number" id="zero">0</button>
             <button class="decimal" id="decimal">.</button>
             <button class="number" id="negative">±</button>
+            <button class="voice" id="voiceBtn">
+                <i class="fas fa-microphone"></i>
+            </button>
         </div>
+        
         <div class="footer">
-            简易计算器 | 支持基本四则运算
+            增强版计算器 | 支持基本四则运算、科学计算和语音输入
+        </div>
+        
+        <div class="voice-btn" id="voiceBtn">
+            <i class="fas fa-microphone"></i>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // DOM元素
             const currentDisplay = document.getElementById('current');
             const previousDisplay = document.getElementById('previous');
+            const historyList = document.getElementById('historyList');
+            const historyContainer = document.getElementById('historyContainer');
+            const historyTitle = document.getElementById('historyTitle');
+            
+            // 计算器状态
             let currentInput = '0';
             let previousInput = '';
             let operation = null;
             let waitingForSecondOperand = false;
             let isResult = false;
-
+            let memory = 0;
+            let voiceActive = false;
+            
+            // 历史记录
+            let history = [];
+            const MAX_HISTORY = 5;
+            
+            // 更新显示
             function updateDisplay() {
                 currentDisplay.textContent = currentInput;
             }
-
+            
+            // 清除显示
             function clearDisplay() {
                 currentInput = '0';
                 previousInput = '';
@@ -223,7 +486,8 @@
                 isResult = false;
                 updateDisplay();
             }
-
+            
+            // 删除最后一个字符
             function deleteLastCharacter() {
                 if (currentInput.length > 1) {
                     currentInput = currentInput.slice(0, -1);
@@ -232,7 +496,8 @@
                 }
                 updateDisplay();
             }
-
+            
+            // 添加数字
             function appendNumber(number) {
                 if (waitingForSecondOperand) {
                     currentInput = number;
@@ -242,12 +507,13 @@
                 }
                 updateDisplay();
             }
-
+            
+            // 选择运算符
             function chooseOperation(op) {
                 if (operation && waitingForSecondOperand) {
                     calculate();
                 }
-
+                
                 if (currentInput !== '0') {
                     operation = op;
                     previousInput = currentInput;
@@ -256,14 +522,15 @@
                     previousDisplay.textContent = `${previousInput} ${op}`;
                 }
             }
-
+            
+            // 计算结果
             function calculate() {
                 const prev = parseFloat(previousInput);
                 const current = parseFloat(currentInput);
                 let result;
-
+                
                 if (isNaN(prev) || isNaN(current)) return;
-
+                
                 switch (operation) {
                     case '+':
                         result = prev + current;
@@ -290,7 +557,10 @@
                     default:
                         return;
                 }
-
+                
+                // 保存到历史记录
+                saveToHistory(previousInput, operation, currentInput, result);
+                
                 currentInput = result.toString();
                 operation = null;
                 waitingForSecondOperand = true;
@@ -298,38 +568,255 @@
                 updateDisplay();
                 previousDisplay.textContent = `${previousInput} ${operation} ${currentInput}`;
             }
-
-            function toggleNegative() {
-                if (currentInput !== '0') {
-                    currentInput = currentInput.startsWith('-') ? 
-                        currentInput.substring(1) : 
-                        '-' + currentInput;
+            
+            // 保存到历史记录
+            function saveToHistory(prev, op, curr, result) {
+                const expression = `${prev} ${op} ${curr}`;
+                history.unshift({ expression, result });
+                
+                // 保持历史记录数量
+                if (history.length > MAX_HISTORY) {
+                    history.pop();
+                }
+                
+                updateHistoryDisplay();
+            }
+            
+            // 更新历史记录显示
+            function updateHistoryDisplay() {
+                historyList.innerHTML = '';
+                
+                if (history.length === 0) {
+                    historyList.innerHTML = '<div style="padding: 15px; text-align: center; color: var(--gray);">无历史记录</div>';
+                    return;
+                }
+                
+                history.forEach((item, index) => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.innerHTML = `
+                        <div class="expression">${item.expression}</div>
+                        <div class="result">${item.result}</div>
+                    `;
+                    historyItem.addEventListener('click', () => {
+                        // 从历史记录中恢复表达式
+                        currentInput = item.result;
+                        previousInput = '';
+                        operation = null;
+                        waitingForSecondOperand = false;
+                        isResult = true;
+                        updateDisplay();
+                        previousDisplay.textContent = '';
+                    });
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // 切换主题
+            const modeToggle = document.getElementById('modeToggle');
+            modeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const icon = modeToggle.querySelector('i');
+                icon.classList.toggle('fa-moon');
+                icon.classList.toggle('fa-sun');
+            });
+            
+            // 切换历史记录
+            historyTitle.addEventListener('click', () => {
+                historyContainer.classList.toggle('active');
+            });
+            
+            // 记忆功能
+            document.getElementById('memStore').addEventListener('click', () => {
+                memory = parseFloat(currentInput);
+                alert(`已保存到记忆: ${memory}`);
+            });
+            
+            document.getElementById('memRecall').addEventListener('click', () => {
+                if (memory !== 0) {
+                    currentInput = memory.toString();
                     updateDisplay();
                 }
-            }
-
-            function appendDecimal() {
-                if (waitingForSecondOperand) {
-                    currentInput = '0.';
-                    waitingForSecondOperand = false;
-                } else if (!currentInput.includes('.')) {
-                    currentInput += '.';
-                }
+            });
+            
+            document.getElementById('memClear').addEventListener('click', () => {
+                memory = 0;
+                alert('记忆已清除');
+            });
+            
+            // 百分比计算
+            document.getElementById('percent').addEventListener('click', () => {
+                if (currentInput === '0') return;
+                
+                currentInput = (parseFloat(currentInput) / 100).toString();
                 updateDisplay();
+                
+                // 如果正在计算中，更新表达式
+                if (operation && !waitingForSecondOperand) {
+                    previousDisplay.textContent = `${previousInput} ${operation} ${currentInput}`;
+                }
+            });
+            
+            // 平方根计算
+            document.getElementById('sqrt').addEventListener('click', () => {
+                if (currentInput === '0') return;
+                
+                const num = parseFloat(currentInput);
+                currentInput = Math.sqrt(num).toString();
+                updateDisplay();
+                
+                // 保存到历史记录
+                saveToHistory('', '√', currentInput, currentInput);
+            });
+            
+            // 平方计算
+            document.getElementById('square').addEventListener('click', () => {
+                if (currentInput === '0') return;
+                
+                const num = parseFloat(currentInput);
+                currentInput = (num * num).toString();
+                updateDisplay();
+                
+                // 保存到历史记录
+                saveToHistory('', 'x²', currentInput, currentInput);
+            });
+            
+            // 点击复制结果
+            document.getElementById('memory').addEventListener('click', () => {
+                navigator.clipboard.writeText(currentInput)
+                    .then(() => {
+                        alert('结果已复制到剪贴板!');
+                        // 添加脉冲效果
+                        document.getElementById('memory').classList.add('highlight');
+                        setTimeout(() => {
+                            document.getElementById('memory').classList.remove('highlight');
+                        }, 1500);
+                    })
+                    .catch(err => {
+                        console.error('复制失败:', err);
+                        alert('复制失败，请手动复制');
+                    });
+            });
+            
+            // 语音输入
+            const voiceBtn = document.getElementById('voiceBtn');
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            
+            if ('webkitSpeechRecognition' in window) {
+                recognition.lang = 'zh-CN';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                
+                voiceBtn.addEventListener('click', () => {
+                    voiceActive = !voiceActive;
+                    
+                    if (voiceActive) {
+                        recognition.start();
+                        voiceBtn.classList.add('active');
+                        voiceBtn.innerHTML = '<i class="fas fa-microphone-alt"></i>';
+                    } else {
+                        recognition.stop();
+                        voiceBtn.classList.remove('active');
+                        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                    }
+                });
+                
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript.toLowerCase();
+                    
+                    // 识别数字
+                    const numbers = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+                    const numberMap = {
+                        '零': '0', '一': '1', '二': '2', '三': '3', '四': '4',
+                        '五': '5', '六': '6', '七': '7', '八': '8', '九': '9', '十': '10'
+                    };
+                    
+                    // 识别运算符
+                    const operators = {
+                        '加': '+', '减': '-', '乘': '×', '除': '÷', '百分比': '%'
+                    };
+                    
+                    // 识别小数点
+                    const decimals = ['点', '小数点'];
+                    
+                    // 处理语音输入
+                    let input = '';
+                    let currentOperation = null;
+                    
+                    // 先处理数字
+                    for (const num in numberMap) {
+                        if (transcript.includes(num)) {
+                            input += numberMap[num];
+                        }
+                    }
+                    
+                    // 处理运算符
+                    for (const op in operators) {
+                        if (transcript.includes(op)) {
+                            currentOperation = operators[op];
+                        }
+                    }
+                    
+                    // 处理小数点
+                    for (const dec of decimals) {
+                        if (transcript.includes(dec)) {
+                            input += '.';
+                        }
+                    }
+                    
+                    // 如果有运算符，先输入第一个数字
+                    if (currentOperation && input && !waitingForSecondOperand) {
+                        chooseOperation(currentOperation);
+                        appendNumber(input);
+                    } else if (input) {
+                        appendNumber(input);
+                    }
+                    
+                    // 如果有运算符且正在等待第二个操作数，输入数字
+                    if (currentOperation && waitingForSecondOperand && input) {
+                        appendNumber(input);
+                    }
+                    
+                    // 如果有运算符且没有等待第二个操作数，先选择运算符
+                    if (currentOperation && !waitingForSecondOperand) {
+                        chooseOperation(currentOperation);
+                    }
+                    
+                    // 如果是等号
+                    if (transcript.includes('等于') || transcript.includes('等号') || transcript.includes('=')) {
+                        calculate();
+                    }
+                    
+                    // 如果是清除
+                    if (transcript.includes('清除') || transcript.includes('清空')) {
+                        clearDisplay();
+                    }
+                    
+                    console.log('语音识别结果:', transcript);
+                };
+                
+                recognition.onerror = (event) => {
+                    console.error('语音识别错误:', event.error);
+                    alert('语音识别出错，请重试');
+                    voiceActive = false;
+                    voiceBtn.classList.remove('active');
+                    voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                };
+            } else {
+                voiceBtn.style.display = 'none';
+                alert('您的浏览器不支持语音识别功能');
             }
-
-            // Event Listeners
+            
+            // 事件监听器
             document.getElementById('clear').addEventListener('click', clearDisplay);
             document.getElementById('delete').addEventListener('click', deleteLastCharacter);
             document.getElementById('equals').addEventListener('click', calculate);
-            document.getElementById('negative').addEventListener('click', toggleNegative);
-            document.getElementById('decimal').addEventListener('click', appendDecimal);
-
+            
             document.getElementById('add').addEventListener('click', () => chooseOperation('+'));
             document.getElementById('subtract').addEventListener('click', () => chooseOperation('-'));
             document.getElementById('multiply').addEventListener('click', () => chooseOperation('×'));
             document.getElementById('divide').addEventListener('click', () => chooseOperation('÷'));
-
+            
             document.getElementById('one').addEventListener('click', () => appendNumber('1'));
             document.getElementById('two').addEventListener('click', () => appendNumber('2'));
             document.getElementById('three').addEventListener('click', () => appendNumber('3'));
@@ -340,34 +827,26 @@
             document.getElementById('eight').addEventListener('click', () => appendNumber('8'));
             document.getElementById('nine').addEventListener('click', () => appendNumber('9'));
             document.getElementById('zero').addEventListener('click', () => appendNumber('0'));
-
-            // Keyboard Support
-            document.addEventListener('keydown', (event) => {
-                if (event.key >= '0' && event.key <= '9') {
-                    appendNumber(event.key);
-                } else if (event.key === '.') {
-                    appendDecimal();
-                } else if (event.key === 'Enter' || event.key === '=') {
-                    calculate();
-                } else if (event.key === 'Backspace') {
-                    deleteLastCharacter();
-                } else if (event.key === 'Escape') {
-                    clearDisplay();
-                } else if (event.key === '+' || event.key === '=') {
-                    chooseOperation('+');
-                } else if (event.key === '-') {
-                    chooseOperation('-');
-                } else if (event.key === '*') {
-                    chooseOperation('×');
-                } else if (event.key === '/') {
-                    chooseOperation('÷');
-                } else if (event.key === 'n') {
-                    toggleNegative();
+            document.getElementById('decimal').addEventListener('click', () => {
+                if (!currentInput.includes('.')) {
+                    currentInput += '.';
+                    updateDisplay();
                 }
             });
-
-            // Initial display
+            
+            // 负号切换
+            document.getElementById('negative').addEventListener('click', () => {
+                if (currentInput !== '0') {
+                    currentInput = currentInput.startsWith('-') ? 
+                        currentInput.substring(1) : 
+                        '-' + currentInput;
+                    updateDisplay();
+                }
+            });
+            
+            // 初始化
             updateDisplay();
+            updateHistoryDisplay();
         });
     </script>
 </body>
